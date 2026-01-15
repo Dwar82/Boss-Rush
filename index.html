@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Formula Glitch: Boss Rush</title>
+    <style>
+        body { background: #1a1a2e; color: #e94560; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; }
+        #game-box { border: 5px solid #16213e; width: 600px; margin: 50px auto; padding: 20px; background: #0f3460; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .stats-container { display: flex; justify-content: space-around; align-items: flex-end; height: 200px; margin: 20px 0; }
+        #sword { font-size: 50px; transition: transform 0.2s; }
+        #shield { font-size: 50px; transition: transform 0.2s; color: #4ecca3; }
+        .monster { font-size: 80px; margin: 20px; }
+        input[type=range] { width: 80%; cursor: pointer; }
+        .formula-display { background: #16213e; padding: 15px; border-radius: 10px; font-size: 1.5rem; color: #fff; border: 2px dashed #e94560; }
+        button { padding: 10px 20px; font-size: 1.2rem; background: #e94560; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #ff2e63; }
+    </style>
+</head>
+<body>
+
+    <div id="game-box">
+        <h1 id="boss-name">BOSS 1: THE BRUTE</h1>
+        <div class="formula-display" id="formula">10A = 400</div>
+        <p><i>Rearrange for A to find the winning stat!</i></p>
+
+        <div class="stats-container">
+            <div>
+                <div id="sword">⚔️</div>
+                <p>Attack: <span id="a-val">50</span></p>
+            </div>
+            <div class="monster" id="monster-icon">👹</div>
+            <div>
+                <div id="shield">🛡️</div>
+                <p>Defense: <span id="d-val">50</span></p>
+            </div>
+        </div>
+
+        <input type="range" id="stat-slider" min="0" max="100" value="50">
+        <br><br>
+        <button onclick="fight()">INITIATE ATTACK</button>
+        <h2 id="feedback"></h2>
+    </div>
+
+<script>
+    const bosses = [
+        { name: "THE BRUTE", formula: "10A = 400", target: 40, icon: "👹" },
+        { name: "SHADOW NINJA", formula: "2A - 20 = 140", target: 80, icon: "👤" },
+        { name: "THE ARCH-MAGE", formula: "3(A + 10) = 150", target: 40, icon: "🧙‍♂️" }
+    ];
+
+    let currentBoss = 0;
+    const slider = document.getElementById('stat-slider');
+    const aVal = document.getElementById('a-val');
+    const dVal = document.getElementById('d-val');
+    const sword = document.getElementById('sword');
+    const shield = document.getElementById('shield');
+
+    slider.oninput = function() {
+        let a = parseInt(this.value);
+        let d = 100 - a;
+        aVal.innerHTML = a;
+        dVal.innerHTML = d;
+        
+        // Visual Scaling
+        sword.style.transform = `scale(${0.5 + a/40})`;
+        shield.style.transform = `scale(${0.5 + d/40})`;
+    };
+
+    function fight() {
+        const feedback = document.getElementById('feedback');
+        if (parseInt(slider.value) === bosses[currentBoss].target) {
+            feedback.style.color = "#4ecca3";
+            feedback.innerHTML = "CRITICAL HIT! FORMULA DECODED!";
+            setTimeout(nextBoss, 2000);
+        } else {
+            feedback.style.color = "#e94560";
+            feedback.innerHTML = "FAILED! MATH ERROR DETECTED!";
+        }
+    }
+
+    function nextBoss() {
+        currentBoss++;
+        if (currentBoss < bosses.length) {
+            document.getElementById('boss-name').innerHTML = "BOSS " + (currentBoss + 1) + ": " + bosses[currentBoss].name;
+            document.getElementById('formula').innerHTML = bosses[currentBoss].formula;
+            document.getElementById('monster-icon').innerHTML = bosses[currentBoss].icon;
+            document.getElementById('feedback').innerHTML = "";
+            slider.value = 50;
+            slider.oninput();
+        } else {
+            document.getElementById('game-box').innerHTML = "<h1>VICTORY</h1><p>You have mastered the Source Code of Algebra.</p>";
+        }
+    }
+</script>
+</body>
+</html>
